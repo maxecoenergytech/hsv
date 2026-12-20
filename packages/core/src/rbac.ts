@@ -25,7 +25,7 @@ const PERMISSIONS: Record<Role, Partial<Record<ModuleKey, Action[]>>> = {
   },
   MANAGER: {
     core: ['read', 'update'],
-    hospitality: ['read', 'create', 'update', 'approve'],
+    hospitality: ['read', 'create', 'update', 'delete', 'approve'],
     accounting: ['read', 'create', 'approve'],
     inventory: ['read', 'create', 'update'],
     purchasing: ['read', 'create', 'approve'],
