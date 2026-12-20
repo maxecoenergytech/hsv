@@ -393,9 +393,9 @@ export default function App() {
         <footer className="pt-6 border-t border-[#ECEEF5] flex items-center justify-end gap-2 text-xs text-[#7A8194]">
           <span>Powered by</span>
           <img
-            src={`${import.meta.env.BASE_URL}company-logo.png`}
-            alt="MaxEco"
-            className="h-6 w-auto object-contain rounded bg-white px-1"
+            src={`${import.meta.env.BASE_URL}footer-logo.png`}
+            alt="MaxEco Energy"
+            className="h-5 w-auto object-contain rounded bg-white px-1.5 py-0.5"
           />
         </footer>
       </main>
