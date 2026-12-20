@@ -222,7 +222,7 @@ export function ErpShell({
 
         <footer className="px-6 md:px-8 py-4 border-t border-[#ECEEF5] dark:border-[#242836] flex flex-wrap items-center justify-between gap-3 text-xs text-[#7A8194]">
           <span>
-            Developed by <strong>MaxEco Energy &amp; Tech</strong> · Support: <strong>Tamal Roy</strong>
+            Developed by <strong>MaxEco Energy &amp; Tech</strong> · Support: <strong>Tamal Roy (+91 9954493909)</strong>
           </span>
           <div className="flex items-center gap-2">
             <span>Powered by</span>

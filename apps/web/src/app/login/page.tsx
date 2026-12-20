@@ -178,7 +178,7 @@ export default function LoginPage() {
 
       <footer className="mt-8 text-center text-xs text-[#7A8194]">
         This package is developed by <strong>MaxEco Energy &amp; Tech</strong> · For any further support, contact{' '}
-        <strong>Tamal Roy</strong>
+        <strong>Tamal Roy (+91 9954493909)</strong>
       </footer>
     </div>
   );

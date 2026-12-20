@@ -228,7 +228,7 @@ export default function App() {
 
         <footer className="mt-8 text-center text-xs text-[#7A8194]">
           This package is developed by <strong>MaxEco Energy &amp; Tech</strong> · For any further support, contact{' '}
-          <strong>Tamal Roy</strong>
+          <strong>Tamal Roy (+91 9954493909)</strong>
         </footer>
       </div>
     );
@@ -397,7 +397,7 @@ export default function App() {
 
         <footer className="pt-6 border-t border-[#ECEEF5] flex flex-wrap items-center justify-between gap-3 text-xs text-[#7A8194]">
           <span>
-            Developed by <strong>MaxEco Energy &amp; Tech</strong> · Support: <strong>Tamal Roy</strong>
+            Developed by <strong>MaxEco Energy &amp; Tech</strong> · Support: <strong>Tamal Roy (+91 9954493909)</strong>
           </span>
           <div className="flex items-center gap-2">
             <span>Powered by</span>
