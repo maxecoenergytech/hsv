@@ -42,7 +42,7 @@ const formatINR = (paise: number) =>
 
 export default function App() {
   const [user, setUser] = useState<{ email: string; role: string } | null>(null);
-  const [selectedPortal, setSelectedPortal] = useState<'hotel' | 'pos'>('hotel');
+  const [selectedPortal, setSelectedPortal] = useState<'hotel' | 'pos' | 'admin'>('hotel');
   const [loginEmail, setLoginEmail] = useState('owner@aranya.in');
   const [loginPass, setLoginPass] = useState('password123');
   const [loginError, setLoginError] = useState('');
@@ -156,7 +156,7 @@ export default function App() {
             <select
               value={selectedPortal}
               onChange={(e) => {
-                const next = e.target.value as 'hotel' | 'pos';
+                const next = e.target.value as 'hotel' | 'pos' | 'admin';
                 setSelectedPortal(next);
                 setLoginEmail(next === 'pos' ? 'waiter@aranya.in' : 'owner@aranya.in');
               }}
@@ -164,6 +164,7 @@ export default function App() {
             >
               <option value="hotel">Hotel PMS (Rooms &amp; Front Desk)</option>
               <option value="pos">Restaurant POS (Tables &amp; KOT)</option>
+              <option value="admin">Administrator (Settings &amp; Modules)</option>
             </select>
 
             <div className="relative">
@@ -195,10 +196,17 @@ export default function App() {
               className={`w-full py-2.5 rounded-xl text-white font-semibold text-sm cursor-pointer ${
                 selectedPortal === 'pos'
                   ? 'bg-gradient-to-r from-[#4F58F8] to-[#3942E2]'
-                  : 'bg-[#1B4332] hover:bg-[#143326]'
+                  : selectedPortal === 'admin'
+                    ? 'bg-[#151822] hover:bg-black'
+                    : 'bg-[#1B4332] hover:bg-[#143326]'
               }`}
             >
-              Sign In to {selectedPortal === 'pos' ? 'Restaurant POS' : 'Hotel PMS'}
+              Sign In to{' '}
+              {selectedPortal === 'pos'
+                ? 'Restaurant POS'
+                : selectedPortal === 'admin'
+                  ? 'Administrator'
+                  : 'Hotel PMS'}
             </button>
           </form>
         </div>

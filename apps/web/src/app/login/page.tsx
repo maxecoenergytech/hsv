@@ -7,7 +7,7 @@ import { Lock, Mail } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [portal, setPortal] = useState<'hotel' | 'restaurant'>('hotel');
+  const [portal, setPortal] = useState<'hotel' | 'restaurant' | 'admin'>('hotel');
   const [email, setEmail] = useState('owner@aranya.in');
   const [password, setPassword] = useState('password123');
   const [error, setError] = useState('');
@@ -23,7 +23,13 @@ export default function LoginPage() {
       setError('Invalid email or password.');
       return;
     }
-    router.push(portal === 'restaurant' ? '/hospitality/pos' : '/');
+    router.push(
+      portal === 'restaurant'
+        ? '/hospitality/pos'
+        : portal === 'admin'
+          ? '/core/master-data'
+          : '/'
+    );
     router.refresh();
   }
 
@@ -64,7 +70,7 @@ export default function LoginPage() {
           <select
             value={portal}
             onChange={(e) => {
-              const next = e.target.value as 'hotel' | 'restaurant';
+              const next = e.target.value as 'hotel' | 'restaurant' | 'admin';
               setPortal(next);
               setEmail(next === 'restaurant' ? 'waiter@aranya.in' : 'owner@aranya.in');
             }}
@@ -72,6 +78,7 @@ export default function LoginPage() {
           >
             <option value="hotel">Hotel PMS (Rooms &amp; Front Desk)</option>
             <option value="restaurant">Restaurant POS (Tables &amp; KOT)</option>
+            <option value="admin">Administrator (Settings &amp; Modules)</option>
           </select>
 
           <div className="relative">
@@ -104,10 +111,20 @@ export default function LoginPage() {
             className={`w-full py-2.5 rounded-xl text-white font-semibold text-sm cursor-pointer disabled:opacity-60 ${
               portal === 'restaurant'
                 ? 'bg-gradient-to-r from-[#4F58F8] to-[#3942E2]'
-                : 'bg-[#1B4332] hover:bg-[#143326]'
+                : portal === 'admin'
+                  ? 'bg-[#151822] hover:bg-black'
+                  : 'bg-[#1B4332] hover:bg-[#143326]'
             }`}
           >
-            {loading ? 'Signing in...' : `Sign In to ${portal === 'restaurant' ? 'Restaurant POS' : 'Hotel PMS'}`}
+            {loading
+              ? 'Signing in...'
+              : `Sign In to ${
+                  portal === 'restaurant'
+                    ? 'Restaurant POS'
+                    : portal === 'admin'
+                      ? 'Administrator'
+                      : 'Hotel PMS'
+                }`}
           </button>
         </form>
       </div>
