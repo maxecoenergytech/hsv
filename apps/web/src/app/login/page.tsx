@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { BedDouble, Building2, Lock, Mail, UtensilsCrossed } from 'lucide-react';
+import { BedDouble, Lock, Mail, UtensilsCrossed } from 'lucide-react';
 
 const HOTEL_ROLES = [
   { label: 'Owner', email: 'owner@aranya.in' },
@@ -142,13 +142,16 @@ function PortalLoginCard({
 export default function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#F5F6FA] dark:bg-[#0F1117]">
-      <div className="flex items-center gap-3 mb-8">
-        <div className="w-11 h-11 rounded-xl bg-[#151822] text-white flex items-center justify-center">
-          <Building2 className="w-5 h-5" />
-        </div>
+      <div className="flex flex-col items-center text-center gap-3 mb-8">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/company-logo.png"
+          alt="MaxEco"
+          className="h-20 w-auto object-contain rounded-xl bg-white p-2 shadow-xs border border-[#ECEEF5]"
+        />
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Hotel Serenity Villa</h1>
-          <p className="text-xs text-[#7A8194]">Modern Hotel PMS &amp; Restaurant POS Login</p>
+          <h1 className="text-2xl font-bold tracking-tight">Hotel Serenity Villa — Vasudha PMS</h1>
+          <p className="text-xs text-[#7A8194]">Powered by MaxEco · Modern Hotel PMS &amp; Restaurant POS Login</p>
         </div>
       </div>
 

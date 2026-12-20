@@ -219,6 +219,12 @@ export function ErpShell({
         </header>
 
         <main className="flex-1 px-6 md:px-8 pb-8 pt-2">{children}</main>
+
+        <footer className="px-6 md:px-8 py-4 border-t border-[#ECEEF5] dark:border-[#242836] flex items-center justify-end gap-2 text-xs text-[#7A8194]">
+          <span>Powered by</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/company-logo.png" alt="MaxEco" className="h-6 w-auto object-contain rounded bg-white px-1" />
+        </footer>
       </div>
 
       {cmdOpen && (

@@ -124,13 +124,15 @@ export default function App() {
   if (!user) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#F5F6FA] text-[#151822]">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-11 h-11 rounded-xl bg-[#151822] text-white flex items-center justify-center">
-            <Building2 className="w-5 h-5" />
-          </div>
+        <div className="flex flex-col items-center text-center gap-3 mb-8">
+          <img
+            src={`${import.meta.env.BASE_URL}company-logo.png`}
+            alt="MaxEco"
+            className="h-20 w-auto object-contain rounded-xl bg-white p-2 shadow-xs border border-[#ECEEF5]"
+          />
           <div>
             <h1 className="text-2xl font-bold tracking-tight">Hotel Serenity Villa — Vasudha PMS</h1>
-            <p className="text-xs text-[#7A8194]">Choose your portal below to sign in</p>
+            <p className="text-xs text-[#7A8194]">Powered by MaxEco · Choose your portal below to sign in</p>
           </div>
         </div>
 
@@ -387,6 +389,15 @@ export default function App() {
               : 'Daily Sales & GST Collection Reports ready.'}
           </div>
         )}
+
+        <footer className="pt-6 border-t border-[#ECEEF5] flex items-center justify-end gap-2 text-xs text-[#7A8194]">
+          <span>Powered by</span>
+          <img
+            src={`${import.meta.env.BASE_URL}company-logo.png`}
+            alt="MaxEco"
+            className="h-6 w-auto object-contain rounded bg-white px-1"
+          />
+        </footer>
       </main>
     </div>
   );
