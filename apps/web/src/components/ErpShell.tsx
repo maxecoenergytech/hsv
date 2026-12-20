@@ -220,10 +220,15 @@ export function ErpShell({
 
         <main className="flex-1 px-6 md:px-8 pb-8 pt-2">{children}</main>
 
-        <footer className="px-6 md:px-8 py-4 border-t border-[#ECEEF5] dark:border-[#242836] flex items-center justify-end gap-2 text-xs text-[#7A8194]">
-          <span>Powered by</span>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/footer-logo.png" alt="MaxEco Energy" className="h-5 w-auto object-contain rounded bg-white px-1.5 py-0.5" />
+        <footer className="px-6 md:px-8 py-4 border-t border-[#ECEEF5] dark:border-[#242836] flex flex-wrap items-center justify-between gap-3 text-xs text-[#7A8194]">
+          <span>
+            Developed by <strong>MaxEco Energy &amp; Tech</strong> · Support: <strong>Tamal Roy</strong>
+          </span>
+          <div className="flex items-center gap-2">
+            <span>Powered by</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/footer-logo.png" alt="MaxEco Energy" className="h-10 w-auto object-contain rounded-lg bg-white px-2 py-1 shadow-xs" />
+          </div>
         </footer>
       </div>
 

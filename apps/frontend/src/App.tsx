@@ -225,6 +225,11 @@ export default function App() {
             </button>
           </form>
         </div>
+
+        <footer className="mt-8 text-center text-xs text-[#7A8194]">
+          This package is developed by <strong>MaxEco Energy &amp; Tech</strong> · For any further support, contact{' '}
+          <strong>Tamal Roy</strong>
+        </footer>
       </div>
     );
   }
@@ -390,13 +395,18 @@ export default function App() {
           </div>
         )}
 
-        <footer className="pt-6 border-t border-[#ECEEF5] flex items-center justify-end gap-2 text-xs text-[#7A8194]">
-          <span>Powered by</span>
-          <img
-            src={`${import.meta.env.BASE_URL}footer-logo.png`}
-            alt="MaxEco Energy"
-            className="h-5 w-auto object-contain rounded bg-white px-1.5 py-0.5"
-          />
+        <footer className="pt-6 border-t border-[#ECEEF5] flex flex-wrap items-center justify-between gap-3 text-xs text-[#7A8194]">
+          <span>
+            Developed by <strong>MaxEco Energy &amp; Tech</strong> · Support: <strong>Tamal Roy</strong>
+          </span>
+          <div className="flex items-center gap-2">
+            <span>Powered by</span>
+            <img
+              src={`${import.meta.env.BASE_URL}footer-logo.png`}
+              alt="MaxEco Energy"
+              className="h-10 w-auto object-contain rounded-lg bg-white px-2 py-1 shadow-xs"
+            />
+          </div>
         </footer>
       </main>
     </div>
