@@ -42,10 +42,9 @@ const formatINR = (paise: number) =>
 
 export default function App() {
   const [user, setUser] = useState<{ email: string; role: string } | null>(null);
-  const [hotelEmail, setHotelEmail] = useState('owner@aranya.in');
-  const [hotelPass, setHotelPass] = useState('password123');
-  const [posEmail, setPosEmail] = useState('waiter@aranya.in');
-  const [posPass, setPosPass] = useState('password123');
+  const [selectedPortal, setSelectedPortal] = useState<'hotel' | 'pos'>('hotel');
+  const [loginEmail, setLoginEmail] = useState('owner@aranya.in');
+  const [loginPass, setLoginPass] = useState('password123');
   const [loginError, setLoginError] = useState('');
 
   const [tab, setTab] = useState<Tab>('dashboard');
@@ -94,18 +93,16 @@ export default function App() {
     };
   }, []);
 
-  const handlePortalLogin = async (portal: 'hotel' | 'pos', e: React.FormEvent) => {
+  const handlePortalLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError('');
-    const email = portal === 'hotel' ? hotelEmail : posEmail;
-    const password = portal === 'hotel' ? hotelPass : posPass;
-    if (!email.includes('@') || password.length < 4) {
+    if (!loginEmail.includes('@') || loginPass.length < 4) {
       setLoginError('Please enter a valid work email and password.');
       return;
     }
-    const role = email.split('@')[0].toUpperCase();
-    setUser({ email, role });
-    setTab(portal === 'pos' ? 'pos' : 'dashboard');
+    const role = loginEmail.split('@')[0].toUpperCase();
+    setUser({ email: loginEmail, role });
+    setTab(selectedPortal === 'pos' ? 'pos' : 'dashboard');
   };
 
   const handleQueueSampleBill = async () => {
@@ -124,120 +121,92 @@ export default function App() {
   if (!user) {
     return (
       <div
-        className="min-h-screen flex flex-col items-center justify-center p-6 bg-cover bg-center relative text-[#151822]"
+        className="min-h-screen flex flex-col justify-between p-6 md:p-10 bg-cover bg-center relative text-[#151822]"
         style={{ backgroundImage: `url('${import.meta.env.BASE_URL}hero-bg.jpg')` }}
       >
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0F1714]/80 via-[#151822]/70 to-[#1B4332]/80 backdrop-blur-[2px]" />
-        <div className="relative z-10 w-full flex flex-col items-center">
-        <div className="flex flex-col items-center text-center gap-3 mb-8">
-          <img
-            src={`${import.meta.env.BASE_URL}company-logo.png`}
-            alt="MaxEco"
-            className="h-20 w-auto object-contain rounded-xl bg-white p-2 shadow-lg"
-          />
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white drop-shadow">
-              Hotel Serenity Villa — Vasudha PMS
-            </h1>
-            <p className="text-xs text-emerald-100/90">Powered by MaxEco · Choose your portal below to sign in</p>
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0F1714]/75 via-[#151822]/45 to-[#0F1714]/75" />
+
+        {/* Top Bar: Left Brand + Right Corner Login Dropdown Card */}
+        <div className="relative z-10 w-full flex flex-col md:flex-row items-start justify-between gap-6">
+          <div className="flex items-center gap-3.5">
+            <img
+              src={`${import.meta.env.BASE_URL}company-logo.png`}
+              alt="MaxEco"
+              className="h-16 w-auto object-contain rounded-xl bg-white p-1.5 shadow-lg"
+            />
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white drop-shadow">
+                Hotel Serenity Villa — Vasudha PMS
+              </h1>
+              <p className="text-xs text-emerald-100/90">
+                Powered by MaxEco · Unified Hotel &amp; Restaurant ERP
+              </p>
+            </div>
           </div>
-        </div>
 
-        {loginError && (
-          <p className="mb-4 text-sm text-rose-600 bg-rose-50 px-4 py-2 rounded-xl">{loginError}</p>
-        )}
-
-        <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Hotel PMS Login */}
           <form
-            onSubmit={(e) => handlePortalLogin('hotel', e)}
-            className="rounded-2xl border border-[#ECEEF5] bg-white p-7 shadow-sm space-y-4"
+            onSubmit={handlePortalLogin}
+            className="w-full md:w-80 rounded-2xl border border-white/20 bg-white/95 backdrop-blur-md p-5 shadow-xl space-y-3"
           >
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-[#1B4332] text-white flex items-center justify-center">
-                <BedDouble className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold">Hotel PMS</h2>
-                <p className="text-xs text-[#7A8194]">Rooms, Reservations &amp; Front Desk</p>
-              </div>
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-[#151822]">Portal Sign In</h2>
+              <span className="text-[11px] font-semibold text-[#1B4332]">Select Portal</span>
             </div>
+
+            <select
+              value={selectedPortal}
+              onChange={(e) => {
+                const next = e.target.value as 'hotel' | 'pos';
+                setSelectedPortal(next);
+                setLoginEmail(next === 'pos' ? 'waiter@aranya.in' : 'owner@aranya.in');
+              }}
+              className="w-full px-3 py-2 rounded-xl border border-[#ECEEF5] bg-white text-sm font-semibold text-[#151822]"
+            >
+              <option value="hotel">Hotel PMS (Rooms &amp; Front Desk)</option>
+              <option value="pos">Restaurant POS (Tables &amp; KOT)</option>
+            </select>
+
             <div className="relative">
-              <Mail className="w-4 h-4 absolute left-3 top-3 text-[#7A8194]" />
+              <Mail className="w-4 h-4 absolute left-3 top-2.5 text-[#7A8194]" />
               <input
                 type="email"
-                value={hotelEmail}
-                onChange={(e) => setHotelEmail(e.target.value)}
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
                 required
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#ECEEF5] text-sm"
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#ECEEF5] text-sm"
               />
             </div>
-            <div className="relative">
-              <Lock className="w-4 h-4 absolute left-3 top-3 text-[#7A8194]" />
-              <input
-                type="password"
-                value={hotelPass}
-                onChange={(e) => setHotelPass(e.target.value)}
-                required
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#ECEEF5] text-sm"
-              />
-            </div>
-            <button
-              type="submit"
-              className="w-full py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#143326] text-white font-semibold text-sm cursor-pointer"
-            >
-              Sign In to Hotel PMS
-            </button>
-          </form>
 
-          {/* Restaurant POS Login */}
-          <form
-            onSubmit={(e) => handlePortalLogin('pos', e)}
-            className="rounded-2xl border border-[#ECEEF5] bg-white p-7 shadow-sm space-y-4"
-          >
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-[#4F58F8] to-[#3942E2] text-white flex items-center justify-center">
-                <UtensilsCrossed className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold">Restaurant POS</h2>
-                <p className="text-xs text-[#7A8194]">Tables, Dine-In / Delivery &amp; KOT</p>
-              </div>
-            </div>
             <div className="relative">
-              <Mail className="w-4 h-4 absolute left-3 top-3 text-[#7A8194]" />
-              <input
-                type="email"
-                value={posEmail}
-                onChange={(e) => setPosEmail(e.target.value)}
-                required
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#ECEEF5] text-sm"
-              />
-            </div>
-            <div className="relative">
-              <Lock className="w-4 h-4 absolute left-3 top-3 text-[#7A8194]" />
+              <Lock className="w-4 h-4 absolute left-3 top-2.5 text-[#7A8194]" />
               <input
                 type="password"
-                value={posPass}
-                onChange={(e) => setPosPass(e.target.value)}
+                value={loginPass}
+                onChange={(e) => setLoginPass(e.target.value)}
                 required
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#ECEEF5] text-sm"
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#ECEEF5] text-sm"
               />
             </div>
+
+            {loginError && <p className="text-xs text-rose-600">{loginError}</p>}
+
             <button
               type="submit"
-              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#4F58F8] to-[#3942E2] text-white font-semibold text-sm cursor-pointer"
+              className={`w-full py-2.5 rounded-xl text-white font-semibold text-sm cursor-pointer ${
+                selectedPortal === 'pos'
+                  ? 'bg-gradient-to-r from-[#4F58F8] to-[#3942E2]'
+                  : 'bg-[#1B4332] hover:bg-[#143326]'
+              }`}
             >
-              Sign In to Restaurant POS
+              Sign In to {selectedPortal === 'pos' ? 'Restaurant POS' : 'Hotel PMS'}
             </button>
           </form>
         </div>
 
-        <footer className="mt-8 text-center text-xs text-white/90 drop-shadow">
+        <footer className="relative z-10 text-center text-xs text-white/90 drop-shadow pt-6">
           This package is developed by <strong>MaxEco Energy &amp; Tech</strong> · For any further support, contact{' '}
           <strong>Tamal Roy (+91 9954493909)</strong>
         </footer>
-        </div>
       </div>
     );
   }
