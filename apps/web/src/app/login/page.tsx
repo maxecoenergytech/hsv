@@ -49,10 +49,10 @@ export default function LoginPage() {
             className="h-16 w-auto object-contain rounded-2xl bg-white p-1.5 shadow-lg border border-white/40"
           />
           <div>
-            <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-white drop-shadow">
-              Hotel Serenity Villa — Vasudha PMS
+            <h1 className="text-[clamp(1.35rem,3vw,2.25rem)] font-bold tracking-tight text-white drop-shadow leading-tight">
+              Vasudha PMS
             </h1>
-            <p className="text-xs text-emerald-100/90">
+            <p className="text-[clamp(0.75rem,1.2vw,0.95rem)] text-emerald-100/90">
               Powered by MaxEco · Unified Hotel &amp; Restaurant ERP
             </p>
           </div>
