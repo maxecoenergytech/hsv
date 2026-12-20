@@ -68,27 +68,13 @@ export default function LoginPage() {
         >
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold">Portal Sign In</h2>
-            <span className="text-[11px] font-semibold text-[#1B4332]">Select Portal</span>
           </div>
-
-          <select
-            value={portal}
-            onChange={(e) => {
-              const next = e.target.value as 'hotel' | 'restaurant' | 'admin';
-              setPortal(next);
-              setEmail(next === 'restaurant' ? 'waiter@aranya.in' : 'owner@aranya.in');
-            }}
-            className="w-full px-3 py-2 rounded-xl border border-[#ECEEF5] bg-white text-sm font-semibold"
-          >
-            <option value="hotel">Hotel PMS (Rooms &amp; Front Desk)</option>
-            <option value="restaurant">Restaurant POS (Tables &amp; KOT)</option>
-            <option value="admin">Administrator (Settings &amp; Modules)</option>
-          </select>
 
           <div className="relative">
             <Mail className="w-4 h-4 absolute left-3 top-2.5 text-[#7A8194]" aria-hidden="true" />
             <input
               type="email"
+              placeholder="Username / Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -100,12 +86,27 @@ export default function LoginPage() {
             <Lock className="w-4 h-4 absolute left-3 top-2.5 text-[#7A8194]" aria-hidden="true" />
             <input
               type="password"
+              placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
               className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#ECEEF5] text-sm"
             />
           </div>
+
+          <select
+            value={portal}
+            onChange={(e) => {
+              const next = e.target.value as 'hotel' | 'restaurant' | 'admin';
+              setPortal(next);
+              setEmail(next === 'restaurant' ? 'waiter@aranya.in' : 'owner@aranya.in');
+            }}
+            className="w-full px-3 py-2 rounded-xl border border-[#ECEEF5] bg-white text-sm font-semibold"
+          >
+            <option value="hotel">Hotel PMS</option>
+            <option value="restaurant">Restaurant POS</option>
+            <option value="admin">Administrator</option>
+          </select>
 
           {error && <p className="text-xs text-rose-600">{error}</p>}
 

@@ -155,27 +155,13 @@ export default function App() {
           >
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-[#151822]">Portal Sign In</h2>
-              <span className="text-[11px] font-semibold text-[#1B4332]">Select Portal</span>
             </div>
-
-            <select
-              value={selectedPortal}
-              onChange={(e) => {
-                const next = e.target.value as 'hotel' | 'pos' | 'admin';
-                setSelectedPortal(next);
-                setLoginEmail(next === 'pos' ? 'waiter@aranya.in' : 'owner@aranya.in');
-              }}
-              className="w-full px-3 py-2 rounded-xl border border-[#ECEEF5] bg-white text-sm font-semibold text-[#151822]"
-            >
-              <option value="hotel">Hotel PMS (Rooms &amp; Front Desk)</option>
-              <option value="pos">Restaurant POS (Tables &amp; KOT)</option>
-              <option value="admin">Administrator (Settings &amp; Modules)</option>
-            </select>
 
             <div className="relative">
               <Mail className="w-4 h-4 absolute left-3 top-2.5 text-[#7A8194]" />
               <input
                 type="email"
+                placeholder="Username / Email"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
                 required
@@ -187,12 +173,27 @@ export default function App() {
               <Lock className="w-4 h-4 absolute left-3 top-2.5 text-[#7A8194]" />
               <input
                 type="password"
+                placeholder="Password"
                 value={loginPass}
                 onChange={(e) => setLoginPass(e.target.value)}
                 required
                 className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#ECEEF5] text-sm"
               />
             </div>
+
+            <select
+              value={selectedPortal}
+              onChange={(e) => {
+                const next = e.target.value as 'hotel' | 'pos' | 'admin';
+                setSelectedPortal(next);
+                setLoginEmail(next === 'pos' ? 'waiter@aranya.in' : 'owner@aranya.in');
+              }}
+              className="w-full px-3 py-2 rounded-xl border border-[#ECEEF5] bg-white text-sm font-semibold text-[#151822]"
+            >
+              <option value="hotel">Hotel PMS</option>
+              <option value="pos">Restaurant POS</option>
+              <option value="admin">Administrator</option>
+            </select>
 
             {loginError && <p className="text-xs text-rose-600">{loginError}</p>}
 
