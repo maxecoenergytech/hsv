@@ -59,11 +59,13 @@ const ERP_NAV: NavLink[] = [
 export function ErpShell({
   user,
   branchName,
+  logoUrl,
   enabledModules,
   children,
 }: {
   user: { name: string; email: string; role: Role };
   branchName: string;
+  logoUrl?: string | null;
   enabledModules: string[];
   children: React.ReactNode;
 }) {
@@ -107,8 +109,13 @@ export function ErpShell({
     <div className="min-h-screen flex flex-col md:flex-row bg-[#F5F6FA] dark:bg-[#0F1117]">
       <aside className="w-full md:w-60 bg-white dark:bg-[#161922] border-b md:border-b-0 md:border-r border-[#ECEEF5] dark:border-[#242836] flex flex-col p-4 shrink-0">
         <div className="flex items-center gap-2.5 px-2 pb-5 mb-2">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#4F58F8] to-[#3942E2] text-white flex items-center justify-center shadow-sm">
-            <Building2 className="w-4 h-4" />
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#4F58F8] to-[#3942E2] text-white flex items-center justify-center shadow-sm overflow-hidden">
+            {logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={logoUrl} alt="Hotel Logo" className="w-full h-full object-cover" />
+            ) : (
+              <Building2 className="w-4 h-4" />
+            )}
           </div>
           <div className="min-w-0">
             <div className="font-bold text-base tracking-tight text-[#151822] dark:text-white leading-tight">

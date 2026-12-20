@@ -2,6 +2,23 @@ import { revalidatePath } from 'next/cache';
 import { auth } from '@/auth';
 import { prisma } from '@aranya/db';
 import { logAudit, requirePermission } from '@aranya/core';
+import { LogoUploader } from '@/components/LogoUploader';
+
+async function updateLogoAction(formData: FormData) {
+  'use server';
+  const session = await auth();
+  const user = session?.user as any;
+  requirePermission(user.role, 'core', 'update');
+
+  const logoUrl = String(formData.get('logoUrl') || '').trim() || null;
+  await prisma.company.update({
+    where: { id: user.companyId },
+    data: { logoUrl },
+  });
+
+  revalidatePath('/core/master-data');
+  revalidatePath('/');
+}
 
 async function updateCompanyAction(formData: FormData) {
   'use server';
@@ -98,9 +115,11 @@ export default async function MasterDataPage() {
       <div>
         <h1 className="font-serif text-3xl font-bold tracking-tight">Property Details &amp; Master Data</h1>
         <p className="text-sm text-[#6B726E] mt-1">
-          Edit hotel name, address, GSTIN, tax rules, and view document numbering series.
+          Edit hotel logo, name, address, GSTIN, tax rules, and view document numbering series.
         </p>
       </div>
+
+      <LogoUploader currentLogo={company?.logoUrl} onSave={updateLogoAction} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <form

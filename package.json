@@ -1,5 +1,18 @@
 {
+  "name": "vasudha-pms",
+  "private": true,
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "test": "vitest run",
+    "db:push": "pnpm --filter @aranya/db db:push",
+    "db:seed": "pnpm --filter @aranya/db db:seed"
+  },
   "devDependencies": {
+    "turbo": "^2.4.4",
+    "typescript": "^5.8.2",
     "vitest": "^5.1.2"
-  }
+  },
+  "packageManager": "pnpm@12.29.0"
 }

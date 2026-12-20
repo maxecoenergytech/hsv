@@ -11,7 +11,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   const user = session.user as any;
-  const [branch, enabledSet] = await Promise.all([
+  const [company, branch, enabledSet] = await Promise.all([
+    prisma.company.findUnique({ where: { id: user.companyId }, select: { logoUrl: true } }),
     prisma.branch.findUnique({ where: { id: user.branchId } }),
     getEnabledModules(user.companyId),
   ]);
@@ -20,6 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <ErpShell
       user={{ name: user.name, email: user.email, role: user.role }}
       branchName={branch?.name ?? 'Default Branch'}
+      logoUrl={company?.logoUrl}
       enabledModules={Array.from(enabledSet)}
     >
       {children}
