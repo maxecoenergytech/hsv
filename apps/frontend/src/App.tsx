@@ -608,6 +608,13 @@ export default function App() {
                     >
                       Open Folio / GST Invoice
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setReservations((prev) => prev.filter((x) => x.id !== res.id))}
+                      className="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50 cursor-pointer"
+                    >
+                      Delete
+                    </button>
                   </div>
                 </div>
               ))}
@@ -720,11 +727,20 @@ export default function App() {
             <div className="rounded-2xl bg-white border border-[#ECEEF5] p-6 space-y-2 text-sm">
               <h2 className="font-bold text-base mb-2">Recent KOTs</h2>
               {kots.map((k) => (
-                <div key={k.kot} className="flex justify-between py-2 border-b border-[#ECEEF5] last:border-none">
+                <div key={k.kot} className="flex justify-between items-center py-2 border-b border-[#ECEEF5] last:border-none">
                   <span>
                     <strong className="font-mono">{k.kot}</strong> · {k.type} · {k.item}
                   </span>
-                  <span className="font-mono font-semibold">{formatINR(k.total_paise)}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono font-semibold">{formatINR(k.total_paise)}</span>
+                    <button
+                      type="button"
+                      onClick={() => setKots((prev) => prev.filter((x) => x.kot !== k.kot))}
+                      className="text-xs text-rose-600 hover:underline cursor-pointer"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

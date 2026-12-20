@@ -42,6 +42,18 @@ async function updateGuestAction(formData: FormData) {
   revalidatePath('/crm');
 }
 
+async function deleteGuestAction(formData: FormData) {
+  'use server';
+  const session = await auth();
+  const user = session?.user as any;
+  requirePermission(user.role, 'crm', 'delete');
+
+  const id = String(formData.get('id'));
+  await prisma.party.delete({ where: { id } });
+  revalidatePath('/crm');
+  revalidatePath('/hospitality/reservations');
+}
+
 export default async function CrmPage() {
   const session = await auth();
   const user = session?.user as any;
@@ -84,22 +96,29 @@ export default async function CrmPage() {
       </form>
 
       <div className="rounded-xl border border-[#E5E0D8] dark:border-[#262D29] bg-white dark:bg-[#181D1A] p-6 space-y-3">
-        <h2 className="font-serif text-lg font-bold">Edit Existing Guests</h2>
+        <h2 className="font-serif text-lg font-bold">Edit or Delete Existing Guests</h2>
         {guests.map((g) => (
-          <form
-            key={g.id}
-            action={updateGuestAction}
-            className="grid grid-cols-1 sm:grid-cols-5 gap-2 items-center py-2 border-b border-[#E5E0D8]/60 last:border-none text-sm"
-          >
-            <input type="hidden" name="id" value={g.id} />
-            <input name="name" defaultValue={g.name} required className="px-2.5 py-1.5 rounded border border-[#E5E0D8] bg-transparent" />
-            <input name="phone" defaultValue={g.phone ?? ''} className="px-2.5 py-1.5 rounded border border-[#E5E0D8] bg-transparent" />
-            <input name="email" defaultValue={g.email ?? ''} className="px-2.5 py-1.5 rounded border border-[#E5E0D8] bg-transparent" />
-            <input name="stateCode" defaultValue={g.stateCode ?? '29'} className="px-2.5 py-1.5 rounded border border-[#E5E0D8] bg-transparent font-mono" />
-            <button type="submit" className="px-3 py-1.5 rounded bg-[#1B4332] text-white text-xs font-semibold cursor-pointer">
-              Update
-            </button>
-          </form>
+          <div key={g.id} className="flex flex-wrap items-center gap-2 py-2 border-b border-[#E5E0D8]/60 last:border-none text-sm">
+            <form
+              action={updateGuestAction}
+              className="flex-1 grid grid-cols-1 sm:grid-cols-5 gap-2 items-center"
+            >
+              <input type="hidden" name="id" value={g.id} />
+              <input name="name" defaultValue={g.name} required className="px-2.5 py-1.5 rounded border border-[#E5E0D8] bg-transparent" />
+              <input name="phone" defaultValue={g.phone ?? ''} className="px-2.5 py-1.5 rounded border border-[#E5E0D8] bg-transparent" />
+              <input name="email" defaultValue={g.email ?? ''} className="px-2.5 py-1.5 rounded border border-[#E5E0D8] bg-transparent" />
+              <input name="stateCode" defaultValue={g.stateCode ?? '29'} className="px-2.5 py-1.5 rounded border border-[#E5E0D8] bg-transparent font-mono" />
+              <button type="submit" className="px-3 py-1.5 rounded bg-[#1B4332] text-white text-xs font-semibold cursor-pointer">
+                Update
+              </button>
+            </form>
+            <form action={deleteGuestAction}>
+              <input type="hidden" name="id" value={g.id} />
+              <button type="submit" className="px-3 py-1.5 rounded border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50 cursor-pointer">
+                Delete
+              </button>
+            </form>
+          </div>
         ))}
       </div>
     </div>
