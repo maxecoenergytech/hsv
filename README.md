@@ -1,4 +1,4 @@
-# Aranya ERP — Modular Hospitality & Business Platform (India)
+# Vasudha PMS — Hotel Serenity Villa ERP & Restaurant POS (India)
 
 A **modular monolith** ERP platform built with **pnpm + Turborepo**, **Next.js (App Router)**, **Prisma**, **Auth.js**, and an **Outbox-pattern Event Bus**, delivering **Hospitality (Hotel PMS + Restaurant POS + KDS)** as its first business module.
 

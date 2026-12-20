@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Hotel Serenity Villa — Hospitality & Business ERP',
+  title: 'Vasudha PMS — Hotel Serenity Villa',
   description: 'Multi-branch ERP for Indian hospitality, accounting, inventory, and operations.',
 };
 
