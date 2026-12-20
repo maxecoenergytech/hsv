@@ -3,9 +3,28 @@ import { auth } from '@/auth';
 import { prisma } from '@aranya/db';
 import { requirePermission } from '@aranya/core';
 import { finalizeCheckoutAndInvoice, recordFolioPayment } from '@aranya/hospitality';
+import { PrintGstInvoiceButton } from '@/components/PrintGstInvoiceButton';
 
 function formatINR(paise: number) {
   return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(paise / 100);
+}
+
+async function addExtraAction(formData: FormData) {
+  'use server';
+  const session = await auth();
+  const user = session?.user as any;
+  requirePermission(user.role, 'hospitality', 'create');
+
+  const reservationId = String(formData.get('reservationId'));
+  const folioId = String(formData.get('folioId'));
+  const description = String(formData.get('description')).trim();
+  const amount = Math.round(Number(formData.get('amountRupees')) * 100);
+  const gstAmount = Math.round((amount * 12) / 100);
+
+  await prisma.folioItem.create({
+    data: { folioId, type: 'EXTRA', description, amount, gstAmount },
+  });
+  revalidatePath(`/hospitality/folio/${reservationId}`);
 }
 
 async function addPaymentAction(formData: FormData) {
@@ -74,11 +93,20 @@ export default async function FolioPage({ params }: { params: Promise<{ id: stri
       </div>
 
       {res.folio.invoice && (
-        <div className="rounded-xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 p-4 text-sm flex justify-between items-center">
+        <div className="rounded-xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 p-4 text-sm flex flex-wrap justify-between items-center gap-3">
           <div>
-            <strong>GST Invoice Issued:</strong> {res.folio.invoice.invoiceNumber}
+            <strong>GST Invoice Issued:</strong> {res.folio.invoice.invoiceNumber} ·{' '}
+            <span className="font-mono font-bold">{formatINR(res.folio.invoice.grandTotal)}</span>
           </div>
-          <span className="font-mono font-bold">{formatINR(res.folio.invoice.grandTotal)}</span>
+          <PrintGstInvoiceButton
+            invoiceNumber={res.folio.invoice.invoiceNumber}
+            bookingCode={res.bookingCode}
+            roomNumber={res.room.number}
+            items={res.folio.items}
+            subtotalPaise={res.folio.invoice.subtotal}
+            gstPaise={res.folio.invoice.gstTotal}
+            grandTotalPaise={res.folio.invoice.grandTotal}
+          />
         </div>
       )}
 
@@ -107,8 +135,28 @@ export default async function FolioPage({ params }: { params: Promise<{ id: stri
       </div>
 
       {!res.folio.isSettled && (
-        <form
-          action={addPaymentAction}
+        <>
+          <form
+            action={addExtraAction}
+            className="rounded-xl border border-[#E5E0D8] dark:border-[#262D29] bg-white dark:bg-[#181D1A] p-5 flex flex-wrap gap-3 items-end"
+          >
+            <input type="hidden" name="reservationId" value={res.id} />
+            <input type="hidden" name="folioId" value={res.folio.id} />
+            <div className="flex-1 min-w-48">
+              <label className="block text-xs font-semibold text-[#6B726E] mb-1">Add Extra (Laundry / Minibar / Extra Bed)</label>
+              <input name="description" required placeholder="e.g. Laundry Service" className="w-full px-3 py-2 rounded-lg border border-[#E5E0D8] text-sm bg-transparent" />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#6B726E] mb-1">Amount (₹)</label>
+              <input type="number" name="amountRupees" defaultValue={500} min={1} className="w-28 px-3 py-2 rounded-lg border border-[#E5E0D8] text-sm bg-transparent" />
+            </div>
+            <button type="submit" className="px-4 py-2 rounded-lg border border-[#1B4332] text-[#1B4332] text-sm font-semibold cursor-pointer">
+              Add Charge
+            </button>
+          </form>
+
+          <form
+            action={addPaymentAction}
           className="rounded-xl border border-[#E5E0D8] dark:border-[#262D29] bg-white dark:bg-[#181D1A] p-5 flex flex-wrap gap-3 items-end"
         >
           <input type="hidden" name="reservationId" value={res.id} />
@@ -135,6 +183,7 @@ export default async function FolioPage({ params }: { params: Promise<{ id: stri
             Record Payment
           </button>
         </form>
+        </>
       )}
     </div>
   );

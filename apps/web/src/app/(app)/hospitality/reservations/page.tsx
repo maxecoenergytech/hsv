@@ -50,6 +50,7 @@ export default async function ReservationsPage() {
   const guestMap = new Map(guests.map((g) => [g.id, g]));
   const today = new Date().toISOString().slice(0, 10);
   const nextDay = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const tapeDays = Array.from({ length: 7 }, (_, i) => new Date(Date.now() + i * 86400000).toISOString().slice(0, 10));
 
   return (
     <div className="space-y-6 max-w-6xl">
@@ -94,6 +95,54 @@ export default async function ReservationsPage() {
           New Booking
         </button>
       </form>
+
+      <div className="rounded-xl border border-[#E5E0D8] dark:border-[#262D29] bg-white dark:bg-[#181D1A] p-6">
+        <h2 className="font-serif text-lg font-bold mb-3">7-Day Room Tape Chart</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="border-b border-[#E5E0D8] text-left text-[#6B726E]">
+                <th className="py-2 pr-3">Room</th>
+                {tapeDays.map((d) => (
+                  <th key={d} className="py-2 px-2 text-center font-mono">
+                    {d.slice(5)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rooms.slice(0, 10).map((r) => (
+                <tr key={r.id} className="border-b border-[#E5E0D8]/60 last:border-none">
+                  <td className="py-2 pr-3 font-semibold">Room {r.number}</td>
+                  {tapeDays.map((d) => {
+                    const dayDate = new Date(`${d}T12:00:00Z`);
+                    const match = reservations.find(
+                      (res) =>
+                        res.roomId === r.id &&
+                        ['CONFIRMED', 'CHECKED_IN'].includes(res.status) &&
+                        res.checkIn <= dayDate &&
+                        res.checkOut > dayDate
+                    );
+                    return (
+                      <td key={d} className="py-1.5 px-1 text-center">
+                        <span
+                          className={`block py-1 rounded text-[10px] font-semibold ${
+                            match
+                              ? 'bg-[#1B4332] text-white'
+                              : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300'
+                          }`}
+                        >
+                          {match ? match.bookingCode.slice(-4) : 'Open'}
+                        </span>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       <div className="rounded-xl border border-[#E5E0D8] dark:border-[#262D29] bg-white dark:bg-[#181D1A] p-6">
         <div className="overflow-x-auto">
