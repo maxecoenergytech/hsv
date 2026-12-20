@@ -395,7 +395,7 @@ export default function App() {
           <img
             src={`${import.meta.env.BASE_URL}footer-logo.png`}
             alt="MaxEco Energy"
-            className="h-5 w-auto object-contain rounded bg-white px-1.5 py-0.5"
+            className="h-10 w-auto object-contain rounded-lg bg-white px-2 py-1 shadow-xs"
           />
         </footer>
       </main>
