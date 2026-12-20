@@ -11,11 +11,12 @@ import {
   Package,
   Printer,
   Receipt,
+  Settings,
   UtensilsCrossed,
 } from 'lucide-react';
 import { enqueueOfflineAction, flushPendingActions, listPendingActions } from './lib/offlineDb';
 
-type Tab = 'dashboard' | 'rooms' | 'reservations' | 'pos' | 'inventory' | 'reports';
+type Tab = 'dashboard' | 'rooms' | 'reservations' | 'pos' | 'inventory' | 'reports' | 'settings';
 
 type RoomItem = { id: string; number: string; floor: number; type: string; rate_paise: number; status: string };
 type FolioExtra = { description: string; amount_paise: number; gst_paise: number };
@@ -99,6 +100,27 @@ export default function App() {
     }
   });
 
+  const [property, setProperty] = useState(() => {
+    try {
+      const saved = localStorage.getItem('vasudha_pms_property');
+      return saved
+        ? (JSON.parse(saved) as { name: string; address: string; phone: string; gstin: string })
+        : {
+            name: 'Hotel Serenity Villa',
+            address: '14 MG Road, Indiranagar, Bengaluru 560038',
+            phone: '+91 80 4123 8900',
+            gstin: '29AABCA1234D1Z5',
+          };
+    } catch {
+      return {
+        name: 'Hotel Serenity Villa',
+        address: '14 MG Road, Indiranagar, Bengaluru 560038',
+        phone: '+91 80 4123 8900',
+        gstin: '29AABCA1234D1Z5',
+      };
+    }
+  });
+
   const [inventory] = useState(DEMO_INVENTORY);
   const [online, setOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
   const [pendingCount, setPendingCount] = useState(0);
@@ -125,6 +147,10 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('vasudha_pms_res', JSON.stringify(reservations));
   }, [reservations]);
+
+  useEffect(() => {
+    localStorage.setItem('vasudha_pms_property', JSON.stringify(property));
+  }, [property]);
 
   const refreshSync = async () => {
     const pending = await listPendingActions().catch(() => []);
@@ -312,6 +338,7 @@ export default function App() {
     { id: 'pos', label: 'Restaurant POS', icon: UtensilsCrossed },
     { id: 'inventory', label: 'Inventory', icon: Package },
     { id: 'reports', label: 'Reports', icon: BarChart3 },
+    { id: 'settings', label: 'Settings & Edit Data', icon: Settings },
   ];
 
   return (
@@ -322,7 +349,7 @@ export default function App() {
             <Building2 className="w-4 h-4" />
           </div>
           <div>
-            <div className="font-bold text-sm">Hotel Serenity Villa</div>
+            <div className="font-bold text-sm">{property.name}</div>
             <div className="text-[11px] text-[#7A8194]">Vasudha PMS ({user.role})</div>
           </div>
         </div>
@@ -726,6 +753,73 @@ export default function App() {
             <p className="text-[#5C6375]">
               Total Reservations: <strong>{reservations.length}</strong> · POS KOTs: <strong>{kots.length}</strong> · Room Occupancy: <strong>{occPct}%</strong>
             </p>
+          </div>
+        )}
+
+        {tab === 'settings' && (
+          <div className="space-y-5">
+            <div className="rounded-2xl bg-white border border-[#ECEEF5] p-6 space-y-4">
+              <h2 className="font-bold text-base">Edit Hotel &amp; Tax Details</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div>
+                  <label className="block text-xs font-semibold text-[#7A8194] mb-1">Hotel Name</label>
+                  <input
+                    value={property.name}
+                    onChange={(e) => setProperty({ ...property, name: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#ECEEF5]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#7A8194] mb-1">GSTIN</label>
+                  <input
+                    value={property.gstin}
+                    onChange={(e) => setProperty({ ...property, gstin: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#ECEEF5] font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#7A8194] mb-1">Phone</label>
+                  <input
+                    value={property.phone}
+                    onChange={(e) => setProperty({ ...property, phone: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#ECEEF5]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#7A8194] mb-1">Address</label>
+                  <input
+                    value={property.address}
+                    onChange={(e) => setProperty({ ...property, address: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#ECEEF5]"
+                  />
+                </div>
+              </div>
+              <p className="text-xs text-emerald-700 font-medium">
+                Changes save automatically to your browser and apply to the sidebar and GST invoices.
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-white border border-[#ECEEF5] p-6 space-y-3">
+              <h2 className="font-bold text-base">Edit Room Rates (₹ / Night)</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                {rooms.map((r) => (
+                  <div key={r.id} className="flex items-center justify-between p-3 rounded-xl border border-[#ECEEF5] text-xs">
+                    <span className="font-semibold">
+                      Room {r.number} ({r.type})
+                    </span>
+                    <input
+                      type="number"
+                      value={r.rate_paise / 100}
+                      onChange={(e) => {
+                        const paise = Math.max(0, Math.round(Number(e.target.value || 0) * 100));
+                        setRooms((prev) => prev.map((x) => (x.id === r.id ? { ...x, rate_paise: paise } : x)));
+                      }}
+                      className="w-24 px-2 py-1 rounded-lg border border-[#ECEEF5] font-mono text-right"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         )}
 
