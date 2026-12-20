@@ -42,7 +42,7 @@ const formatINR = (paise: number) =>
 
 export default function App() {
   const [user, setUser] = useState<{ email: string; role: string } | null>(null);
-  const [selectedPortal, setSelectedPortal] = useState<'hotel' | 'pos'>('hotel');
+  const [selectedPortal, setSelectedPortal] = useState<'hotel' | 'pos' | 'admin'>('hotel');
   const [loginEmail, setLoginEmail] = useState('owner@aranya.in');
   const [loginPass, setLoginPass] = useState('password123');
   const [loginError, setLoginError] = useState('');
@@ -128,14 +128,30 @@ export default function App() {
 
         {/* Top Bar: Left Brand + Right Corner Login Dropdown Card */}
         <div className="relative z-10 w-full flex flex-col md:flex-row items-start justify-between gap-6">
-          <div className="flex items-center gap-3.5">
-            <img
-              src={`${import.meta.env.BASE_URL}company-logo.png`}
-              alt="MaxEco"
-              className="h-16 w-auto object-contain rounded-xl bg-white p-1.5 shadow-lg"
-            />
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
+            <div className="flex items-center gap-2.5 rounded-2xl bg-white/95 backdrop-blur-md px-3.5 py-2.5 shadow-lg border border-white/40">
+              <svg viewBox="0 0 40 40" className="w-9 h-9 shrink-0" aria-hidden="true">
+                <defs>
+                  <linearGradient id="maxecoGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#10B981" />
+                    <stop offset="100%" stopColor="#1B4332" />
+                  </linearGradient>
+                </defs>
+                <rect width="40" height="40" rx="10" fill="url(#maxecoGrad)" />
+                <path d="M12 27V13l8 8 8-8v14" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="20" cy="11" r="2.2" fill="#FBBF24" />
+              </svg>
+              <div className="leading-none">
+                <div className="text-base font-extrabold tracking-tight text-[#151822]">
+                  Max<span className="text-[#10B981]">Eco</span>
+                </div>
+                <div className="text-[9px] font-bold uppercase tracking-widest text-[#6B726E] mt-0.5">
+                  Energy &amp; Tech
+                </div>
+              </div>
+            </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white drop-shadow">
+              <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-white drop-shadow">
                 Hotel Serenity Villa — Vasudha PMS
               </h1>
               <p className="text-xs text-emerald-100/90">
@@ -156,7 +172,7 @@ export default function App() {
             <select
               value={selectedPortal}
               onChange={(e) => {
-                const next = e.target.value as 'hotel' | 'pos';
+                const next = e.target.value as 'hotel' | 'pos' | 'admin';
                 setSelectedPortal(next);
                 setLoginEmail(next === 'pos' ? 'waiter@aranya.in' : 'owner@aranya.in');
               }}
@@ -164,6 +180,7 @@ export default function App() {
             >
               <option value="hotel">Hotel PMS (Rooms &amp; Front Desk)</option>
               <option value="pos">Restaurant POS (Tables &amp; KOT)</option>
+              <option value="admin">Administrator (Settings &amp; Modules)</option>
             </select>
 
             <div className="relative">
@@ -195,10 +212,17 @@ export default function App() {
               className={`w-full py-2.5 rounded-xl text-white font-semibold text-sm cursor-pointer ${
                 selectedPortal === 'pos'
                   ? 'bg-gradient-to-r from-[#4F58F8] to-[#3942E2]'
-                  : 'bg-[#1B4332] hover:bg-[#143326]'
+                  : selectedPortal === 'admin'
+                    ? 'bg-[#151822] hover:bg-black'
+                    : 'bg-[#1B4332] hover:bg-[#143326]'
               }`}
             >
-              Sign In to {selectedPortal === 'pos' ? 'Restaurant POS' : 'Hotel PMS'}
+              Sign In to{' '}
+              {selectedPortal === 'pos'
+                ? 'Restaurant POS'
+                : selectedPortal === 'admin'
+                  ? 'Administrator'
+                  : 'Hotel PMS'}
             </button>
           </form>
         </div>
