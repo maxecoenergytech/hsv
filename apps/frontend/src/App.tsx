@@ -126,27 +126,32 @@ export default function App() {
       >
         <div className="absolute inset-0 bg-gradient-to-r from-[#0F1714]/75 via-[#151822]/45 to-[#0F1714]/75" />
 
-        {/* Top Bar: Left Brand + Right Corner Login Dropdown Card */}
-        <div className="relative z-10 w-full flex flex-col md:flex-row items-start justify-between gap-6">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
-            <img
-              src={`${import.meta.env.BASE_URL}company-logo.jpg`}
-              alt="MaxEco"
-              className="h-16 w-auto object-contain rounded-2xl bg-white p-1.5 shadow-lg border border-white/40"
-            />
-            <div>
-              <h1 className="text-[clamp(1.35rem,3vw,2.25rem)] font-bold tracking-tight text-white drop-shadow leading-tight">
-                Vasudha PMS
-              </h1>
-              <p className="text-[clamp(0.75rem,1.2vw,0.95rem)] text-emerald-100/90">
-                Powered by MaxEco · Unified Hotel &amp; Restaurant ERP
-              </p>
+        {/* Top Bar: Left Brand */}
+        <div className="relative z-10 w-full flex items-center gap-3.5">
+          <img
+            src={`${import.meta.env.BASE_URL}company-logo.jpg`}
+            alt="MaxEco"
+            className="h-14 w-auto object-contain rounded-2xl bg-white p-1.5 shadow-lg border border-white/40"
+          />
+          <div>
+            <div className="text-[clamp(1.1rem,2vw,1.5rem)] font-bold tracking-tight text-white drop-shadow leading-tight">
+              Vasudha PMS
             </div>
+            <p className="text-[clamp(0.7rem,1vw,0.85rem)] text-emerald-100/90">
+              Powered by MaxEco · Unified Hotel &amp; Restaurant ERP
+            </p>
           </div>
+        </div>
+
+        {/* Center: Hotel Name + Portal Sign In Card */}
+        <div className="relative z-10 w-full flex flex-col items-center justify-center my-auto py-6">
+          <h1 className="text-[clamp(1.5rem,3.5vw,2.5rem)] font-bold tracking-tight text-white drop-shadow mb-4 text-center">
+            Hotel Serenity Villa
+          </h1>
 
           <form
             onSubmit={handlePortalLogin}
-            className="w-full md:w-80 rounded-2xl border border-white/20 bg-white/95 backdrop-blur-md p-5 shadow-xl space-y-3"
+            className="w-full max-w-sm rounded-2xl border border-white/20 bg-white/95 backdrop-blur-md p-6 shadow-xl space-y-3.5"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-[#151822]">Portal Sign In</h2>
