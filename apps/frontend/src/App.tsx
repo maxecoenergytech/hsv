@@ -136,7 +136,7 @@ export default function App() {
             />
             <div>
               <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-white drop-shadow">
-                Hotel Serenity Villa — Vasudha PMS
+                Vasudha PMS
               </h1>
               <p className="text-xs text-emerald-100/90">
                 Powered by MaxEco · Unified Hotel &amp; Restaurant ERP
