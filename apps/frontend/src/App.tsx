@@ -123,16 +123,23 @@ export default function App() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#F5F6FA] text-[#151822]">
+      <div
+        className="min-h-screen flex flex-col items-center justify-center p-6 bg-cover bg-center relative text-[#151822]"
+        style={{ backgroundImage: `url('${import.meta.env.BASE_URL}hero-bg.jpg')` }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0F1714]/80 via-[#151822]/70 to-[#1B4332]/80 backdrop-blur-[2px]" />
+        <div className="relative z-10 w-full flex flex-col items-center">
         <div className="flex flex-col items-center text-center gap-3 mb-8">
           <img
             src={`${import.meta.env.BASE_URL}company-logo.png`}
             alt="MaxEco"
-            className="h-20 w-auto object-contain rounded-xl bg-white p-2 shadow-xs border border-[#ECEEF5]"
+            className="h-20 w-auto object-contain rounded-xl bg-white p-2 shadow-lg"
           />
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Hotel Serenity Villa — Vasudha PMS</h1>
-            <p className="text-xs text-[#7A8194]">Powered by MaxEco · Choose your portal below to sign in</p>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white drop-shadow">
+              Hotel Serenity Villa — Vasudha PMS
+            </h1>
+            <p className="text-xs text-emerald-100/90">Powered by MaxEco · Choose your portal below to sign in</p>
           </div>
         </div>
 
@@ -226,10 +233,11 @@ export default function App() {
           </form>
         </div>
 
-        <footer className="mt-8 text-center text-xs text-[#7A8194]">
+        <footer className="mt-8 text-center text-xs text-white/90 drop-shadow">
           This package is developed by <strong>MaxEco Energy &amp; Tech</strong> · For any further support, contact{' '}
           <strong>Tamal Roy (+91 9954493909)</strong>
         </footer>
+        </div>
       </div>
     );
   }
