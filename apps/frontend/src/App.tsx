@@ -5,6 +5,9 @@ import {
   Building2,
   CalendarRange,
   LayoutDashboard,
+  Lock,
+  LogOut,
+  Mail,
   Package,
   Receipt,
   UtensilsCrossed,
@@ -13,24 +16,50 @@ import { enqueueOfflineAction, flushPendingActions, listPendingActions } from '.
 
 type Tab = 'dashboard' | 'rooms' | 'reservations' | 'pos' | 'inventory' | 'reports';
 
+const DEMO_ROOMS = [
+  { id: 'r101', number: '101', floor: 1, type: 'Standard', rate_paise: 350000, status: 'OCCUPIED' },
+  { id: 'r102', number: '102', floor: 1, type: 'Standard', rate_paise: 350000, status: 'AVAILABLE' },
+  { id: 'r201', number: '201', floor: 2, type: 'Deluxe', rate_paise: 520000, status: 'OCCUPIED' },
+  { id: 'r301', number: '301', floor: 3, type: 'Heritage Suite', rate_paise: 850000, status: 'AVAILABLE' },
+  { id: 'r401', number: '401', floor: 4, type: 'Royal Villa', rate_paise: 1450000, status: 'DIRTY' },
+];
+
+const DEMO_RESERVATIONS = [
+  { id: 'RES-BLR-1000', guest: 'Aarav Kulkarni', room: '102', check_in: '2026-12-20', check_out: '2026-12-22', status: 'CONFIRMED', folio_paise: 784000 },
+  { id: 'RES-BLR-1001', guest: 'Meera Nair', room: '201', check_in: '2026-12-19', check_out: '2026-12-21', status: 'CHECKED_IN', folio_paise: 1164800 },
+];
+
+const DEMO_INVENTORY = [
+  { sku: 'ING-PAN-01', name: 'Fresh Paneer', unit: 'kg', stock: 14.5, reorder: 5, cost_paise: 38000 },
+  { sku: 'ING-RIC-02', name: 'Basmati Rice', unit: 'kg', stock: 42.0, reorder: 15, cost_paise: 11000 },
+  { sku: 'ING-COF-03', name: 'Filter Coffee Powder', unit: 'kg', stock: 3.2, reorder: 5, cost_paise: 65000 },
+];
+
 const formatINR = (paise: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(
     paise / 100
   );
 
 export default function App() {
+  const [user, setUser] = useState<{ email: string; role: string } | null>(null);
+  const [hotelEmail, setHotelEmail] = useState('owner@aranya.in');
+  const [hotelPass, setHotelPass] = useState('password123');
+  const [posEmail, setPosEmail] = useState('waiter@aranya.in');
+  const [posPass, setPosPass] = useState('password123');
+  const [loginError, setLoginError] = useState('');
+
   const [tab, setTab] = useState<Tab>('dashboard');
   const [stats, setStats] = useState({
     invoiced_revenue_paise: 795550,
-    reservations_count: 1,
+    reservations_count: DEMO_RESERVATIONS.length,
     occupied_rooms: 4,
     total_rooms: 20,
     pos_orders_count: 12,
     occupancy_pct: 20,
   });
-  const [rooms, setRooms] = useState<{ id: string; number: string; floor: number; type: string; rate_paise: number; status: string }[]>([]);
-  const [reservations, setReservations] = useState<{ id: string; guest: string; room: string; check_in: string; check_out: string; status: string; folio_paise: number }[]>([]);
-  const [inventory, setInventory] = useState<{ sku: string; name: string; unit: string; stock: number; reorder: number; cost_paise: number }[]>([]);
+  const [rooms, setRooms] = useState(DEMO_ROOMS);
+  const [reservations, setReservations] = useState(DEMO_RESERVATIONS);
+  const [inventory, setInventory] = useState(DEMO_INVENTORY);
   const [online, setOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
   const [pendingCount, setPendingCount] = useState(0);
   const [ackedCount, setAckedCount] = useState(0);
@@ -39,8 +68,8 @@ export default function App() {
     const pending = await listPendingActions().catch(() => []);
     setPendingCount(pending.length);
     fetch('/api/sync/status')
-      .then((r) => r.json())
-      .then((d) => setAckedCount(d.acked_count ?? 0))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setAckedCount(d.acked_count ?? 0))
       .catch(() => {});
   };
 
@@ -53,10 +82,10 @@ export default function App() {
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
 
-    fetch('/api/dashboard').then((r) => r.json()).then(setStats).catch(() => {});
-    fetch('/api/rooms').then((r) => r.json()).then(setRooms).catch(() => {});
-    fetch('/api/reservations').then((r) => r.json()).then(setReservations).catch(() => {});
-    fetch('/api/inventory').then((r) => r.json()).then(setInventory).catch(() => {});
+    fetch('/api/dashboard').then((r) => (r.ok ? r.json() : null)).then((d) => d && setStats(d)).catch(() => {});
+    fetch('/api/rooms').then((r) => (r.ok ? r.json() : null)).then((d) => d && setRooms(d)).catch(() => {});
+    fetch('/api/reservations').then((r) => (r.ok ? r.json() : null)).then((d) => d && setReservations(d)).catch(() => {});
+    fetch('/api/inventory').then((r) => (r.ok ? r.json() : null)).then((d) => d && setInventory(d)).catch(() => {});
     refreshSync();
 
     return () => {
@@ -64,6 +93,20 @@ export default function App() {
       window.removeEventListener('offline', onOffline);
     };
   }, []);
+
+  const handlePortalLogin = async (portal: 'hotel' | 'pos', e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError('');
+    const email = portal === 'hotel' ? hotelEmail : posEmail;
+    const password = portal === 'hotel' ? hotelPass : posPass;
+    if (!email.includes('@') || password.length < 4) {
+      setLoginError('Please enter a valid work email and password.');
+      return;
+    }
+    const role = email.split('@')[0].toUpperCase();
+    setUser({ email, role });
+    setTab(portal === 'pos' ? 'pos' : 'dashboard');
+  };
 
   const handleQueueSampleBill = async () => {
     await enqueueOfflineAction({
@@ -77,6 +120,112 @@ export default function App() {
     }
     await refreshSync();
   };
+
+  if (!user) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#F5F6FA] text-[#151822]">
+        <div className="flex items-center gap-3 mb-8">
+          <div className="w-11 h-11 rounded-xl bg-[#151822] text-white flex items-center justify-center">
+            <Building2 className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Hotel Serenity Villa — Vasudha PMS</h1>
+            <p className="text-xs text-[#7A8194]">Choose your portal below to sign in</p>
+          </div>
+        </div>
+
+        {loginError && (
+          <p className="mb-4 text-sm text-rose-600 bg-rose-50 px-4 py-2 rounded-xl">{loginError}</p>
+        )}
+
+        <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Hotel PMS Login */}
+          <form
+            onSubmit={(e) => handlePortalLogin('hotel', e)}
+            className="rounded-2xl border border-[#ECEEF5] bg-white p-7 shadow-sm space-y-4"
+          >
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-10 h-10 rounded-xl bg-[#1B4332] text-white flex items-center justify-center">
+                <BedDouble className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold">Hotel PMS</h2>
+                <p className="text-xs text-[#7A8194]">Rooms, Reservations &amp; Front Desk</p>
+              </div>
+            </div>
+            <div className="relative">
+              <Mail className="w-4 h-4 absolute left-3 top-3 text-[#7A8194]" />
+              <input
+                type="email"
+                value={hotelEmail}
+                onChange={(e) => setHotelEmail(e.target.value)}
+                required
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#ECEEF5] text-sm"
+              />
+            </div>
+            <div className="relative">
+              <Lock className="w-4 h-4 absolute left-3 top-3 text-[#7A8194]" />
+              <input
+                type="password"
+                value={hotelPass}
+                onChange={(e) => setHotelPass(e.target.value)}
+                required
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#ECEEF5] text-sm"
+              />
+            </div>
+            <button
+              type="submit"
+              className="w-full py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#143326] text-white font-semibold text-sm cursor-pointer"
+            >
+              Sign In to Hotel PMS
+            </button>
+          </form>
+
+          {/* Restaurant POS Login */}
+          <form
+            onSubmit={(e) => handlePortalLogin('pos', e)}
+            className="rounded-2xl border border-[#ECEEF5] bg-white p-7 shadow-sm space-y-4"
+          >
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-[#4F58F8] to-[#3942E2] text-white flex items-center justify-center">
+                <UtensilsCrossed className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold">Restaurant POS</h2>
+                <p className="text-xs text-[#7A8194]">Tables, Dine-In / Delivery &amp; KOT</p>
+              </div>
+            </div>
+            <div className="relative">
+              <Mail className="w-4 h-4 absolute left-3 top-3 text-[#7A8194]" />
+              <input
+                type="email"
+                value={posEmail}
+                onChange={(e) => setPosEmail(e.target.value)}
+                required
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#ECEEF5] text-sm"
+              />
+            </div>
+            <div className="relative">
+              <Lock className="w-4 h-4 absolute left-3 top-3 text-[#7A8194]" />
+              <input
+                type="password"
+                value={posPass}
+                onChange={(e) => setPosPass(e.target.value)}
+                required
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#ECEEF5] text-sm"
+              />
+            </div>
+            <button
+              type="submit"
+              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#4F58F8] to-[#3942E2] text-white font-semibold text-sm cursor-pointer"
+            >
+              Sign In to Restaurant POS
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   const nav: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -96,7 +245,7 @@ export default function App() {
           </div>
           <div>
             <div className="font-bold text-sm">Hotel Serenity Villa</div>
-            <div className="text-[11px] text-[#7A8194]">React + Vite + FastAPI</div>
+            <div className="text-[11px] text-[#7A8194]">Vasudha PMS ({user.role})</div>
           </div>
         </div>
 
@@ -143,6 +292,14 @@ export default function App() {
           >
             Test Idempotent Bill Sync
           </button>
+          <button
+            type="button"
+            onClick={() => setUser(null)}
+            className="w-full py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white font-semibold flex items-center justify-center gap-1 cursor-pointer"
+          >
+            <LogOut className="w-3 h-3" />
+            Sign Out
+          </button>
         </div>
       </aside>
 
@@ -151,7 +308,7 @@ export default function App() {
           <>
             <div>
               <h1 className="text-2xl font-bold tracking-tight">Hospitality Overview</h1>
-              <p className="text-xs text-[#7A8194] mt-0.5">Powered by Python FastAPI + PostgreSQL</p>
+              <p className="text-xs text-[#7A8194] mt-0.5">Vasudha PMS · Hotel Serenity Villa</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="rounded-2xl bg-gradient-to-br from-[#4F58F8] to-[#3942E2] text-white p-5 shadow-md">
@@ -225,7 +382,9 @@ export default function App() {
 
         {(tab === 'pos' || tab === 'reports') && (
           <div className="rounded-2xl bg-white border border-[#ECEEF5] p-6 text-sm text-[#5C6375]">
-            Connected to FastAPI backend (`/api/pos/orders` and `/api/reports/summary`).
+            {tab === 'pos'
+              ? 'Restaurant POS ready (Dine-In, Takeaway, Delivery & Room Service). Offline actions queue in IndexedDB.'
+              : 'Daily Sales & GST Collection Reports ready.'}
           </div>
         )}
       </main>
