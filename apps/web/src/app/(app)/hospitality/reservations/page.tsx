@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { revalidatePath } from 'next/cache';
 import { auth } from '@/auth';
 import { prisma } from '@aranya/db';
-import { requirePermission } from '@aranya/core';
+import { hasPermission, requirePermission } from '@aranya/core';
 import { checkInReservation, createReservation } from '@aranya/hospitality';
 
 async function bookRoomAction(formData: FormData) {
@@ -33,9 +33,29 @@ async function checkInAction(formData: FormData) {
   revalidatePath('/hospitality/rooms');
 }
 
+async function deleteReservationAction(formData: FormData) {
+  'use server';
+  const session = await auth();
+  const user = session?.user as any;
+  requirePermission(user.role, 'hospitality', 'delete');
+
+  const id = String(formData.get('reservationId'));
+  const res = await prisma.reservation.findUnique({ where: { id }, include: { folio: true } });
+  if (res?.folio) {
+    await prisma.invoice.deleteMany({ where: { folioId: res.folio.id } });
+    await prisma.payment.deleteMany({ where: { folioId: res.folio.id } });
+    await prisma.folioItem.deleteMany({ where: { folioId: res.folio.id } });
+    await prisma.folio.delete({ where: { id: res.folio.id } });
+  }
+  await prisma.reservation.delete({ where: { id } });
+  revalidatePath('/hospitality/reservations');
+  revalidatePath('/hospitality/rooms');
+}
+
 export default async function ReservationsPage() {
   const session = await auth();
   const user = session?.user as any;
+  const canDelete = hasPermission(user.role, 'hospitality', 'delete');
 
   const [reservations, rooms, guests] = await Promise.all([
     prisma.reservation.findMany({
@@ -184,6 +204,17 @@ export default async function ReservationsPage() {
                     >
                       Open Folio
                     </Link>
+                    {canDelete && (
+                      <form action={deleteReservationAction}>
+                        <input type="hidden" name="reservationId" value={res.id} />
+                        <button
+                          type="submit"
+                          className="px-2.5 py-1 rounded border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50 cursor-pointer"
+                        >
+                          Delete
+                        </button>
+                      </form>
+                    )}
                   </td>
                 </tr>
               ))}
