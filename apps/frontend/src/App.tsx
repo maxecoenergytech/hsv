@@ -41,13 +41,27 @@ const formatINR = (paise: number) =>
   );
 
 export default function App() {
-  const [user, setUser] = useState<{ email: string; role: string } | null>(null);
+  const [user, setUser] = useState<{ email: string; role: string } | null>(() => {
+    try {
+      const saved = localStorage.getItem('vasudha_pms_user');
+      return saved ? (JSON.parse(saved) as { email: string; role: string }) : null;
+    } catch {
+      return null;
+    }
+  });
   const [selectedPortal, setSelectedPortal] = useState<'hotel' | 'pos' | 'admin'>('hotel');
   const [loginEmail, setLoginEmail] = useState('owner@aranya.in');
   const [loginPass, setLoginPass] = useState('password123');
   const [loginError, setLoginError] = useState('');
 
-  const [tab, setTab] = useState<Tab>('dashboard');
+  const [tab, setTab] = useState<Tab>(() => {
+    try {
+      const saved = localStorage.getItem('vasudha_pms_tab');
+      return (saved as Tab) || 'dashboard';
+    } catch {
+      return 'dashboard';
+    }
+  });
   const [stats, setStats] = useState({
     invoiced_revenue_paise: 795550,
     reservations_count: DEMO_RESERVATIONS.length,
@@ -101,8 +115,12 @@ export default function App() {
       return;
     }
     const role = loginEmail.split('@')[0].toUpperCase();
-    setUser({ email: loginEmail, role });
-    setTab(selectedPortal === 'pos' ? 'pos' : 'dashboard');
+    const nextUser = { email: loginEmail, role };
+    const nextTab: Tab = selectedPortal === 'pos' ? 'pos' : 'dashboard';
+    localStorage.setItem('vasudha_pms_user', JSON.stringify(nextUser));
+    localStorage.setItem('vasudha_pms_tab', nextTab);
+    setUser(nextUser);
+    setTab(nextTab);
   };
 
   const handleQueueSampleBill = async () => {
@@ -292,7 +310,11 @@ export default function App() {
           </button>
           <button
             type="button"
-            onClick={() => setUser(null)}
+            onClick={() => {
+              localStorage.removeItem('vasudha_pms_user');
+              localStorage.removeItem('vasudha_pms_tab');
+              setUser(null);
+            }}
             className="w-full py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white font-semibold flex items-center justify-center gap-1 cursor-pointer"
           >
             <LogOut className="w-3 h-3" />
