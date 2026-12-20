@@ -38,7 +38,7 @@ const ERP_NAV: NavLink[] = [
   { href: '/', label: 'Dashboard', group: 'MENU', icon: LayoutDashboard },
   { href: '/reports', label: 'Sales & Reports', group: 'MENU', icon: BarChart3 },
   { href: '/core/modules', label: 'Module Registry', group: 'MENU', icon: ToggleLeft },
-  { href: '/core/master-data', label: 'Master Data & GST', group: 'MENU', icon: Database },
+  { href: '/core/master-data', label: 'Settings & Edit Data', group: 'MENU', icon: Database },
 
   { href: '/hospitality/rooms', label: 'Rooms & Status', group: 'HOTEL PMS', icon: BedDouble },
   { href: '/hospitality/reservations', label: 'Reservations', group: 'HOTEL PMS', icon: CalendarRange },

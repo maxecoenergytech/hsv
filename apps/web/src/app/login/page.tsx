@@ -3,21 +3,42 @@
 import { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { Building2, Lock, Mail } from 'lucide-react';
+import { BedDouble, Building2, Lock, Mail, UtensilsCrossed } from 'lucide-react';
 
-const DEMO_ROLES = [
+const HOTEL_ROLES = [
   { label: 'Owner', email: 'owner@aranya.in' },
   { label: 'Manager', email: 'manager@aranya.in' },
   { label: 'Front Desk', email: 'frontdesk@aranya.in' },
-  { label: 'Waiter', email: 'waiter@aranya.in' },
-  { label: 'Kitchen', email: 'kitchen@aranya.in' },
   { label: 'Housekeeping', email: 'housekeeping@aranya.in' },
   { label: 'Accountant', email: 'accountant@aranya.in' },
 ];
 
-export default function LoginPage() {
+const RESTAURANT_ROLES = [
+  { label: 'Owner', email: 'owner@aranya.in' },
+  { label: 'Manager', email: 'manager@aranya.in' },
+  { label: 'Waiter', email: 'waiter@aranya.in' },
+  { label: 'Kitchen', email: 'kitchen@aranya.in' },
+];
+
+function PortalLoginCard({
+  title,
+  subtitle,
+  accentClass,
+  icon,
+  roles,
+  defaultEmail,
+  redirectPath,
+}: {
+  title: string;
+  subtitle: string;
+  accentClass: string;
+  icon: React.ReactNode;
+  roles: { label: string; email: string }[];
+  defaultEmail: string;
+  redirectPath: string;
+}) {
   const router = useRouter();
-  const [email, setEmail] = useState('owner@aranya.in');
+  const [email, setEmail] = useState(defaultEmail);
   const [password, setPassword] = useState('password123');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -32,54 +53,52 @@ export default function LoginPage() {
       setError('Invalid email or password.');
       return;
     }
-    router.push('/');
+    router.push(redirectPath);
     router.refresh();
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-[#FAF8F5] dark:bg-[#111513]">
-      <div className="w-full max-w-md rounded-2xl border border-[#E5E0D8] dark:border-[#262D29] bg-white dark:bg-[#181D1A] p-8 shadow-sm">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-11 h-11 rounded-xl bg-[#1B4332] text-white flex items-center justify-center">
-            <Building2 className="w-5 h-5" />
+    <div className="rounded-2xl border border-[#ECEEF5] dark:border-[#242836] bg-white dark:bg-[#161922] p-7 shadow-sm flex flex-col justify-between">
+      <div>
+        <div className="flex items-center gap-3 mb-5">
+          <div className={`w-11 h-11 rounded-xl text-white flex items-center justify-center ${accentClass}`}>
+            {icon}
           </div>
           <div>
-            <h1 className="font-serif text-2xl font-bold tracking-tight">Hotel Serenity Villa</h1>
-            <p className="text-xs text-[#6B726E] dark:text-[#9CA39F]">Hospitality &amp; Business Platform</p>
+            <h2 className="text-xl font-bold tracking-tight">{title}</h2>
+            <p className="text-xs text-[#7A8194]">{subtitle}</p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="login-email" className="block text-xs font-semibold uppercase tracking-wider text-[#6B726E] mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#7A8194] mb-1.5">
               Work Email
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 absolute left-3 top-3 text-[#6B726E]" aria-hidden="true" />
+              <Mail className="w-4 h-4 absolute left-3 top-3 text-[#7A8194]" aria-hidden="true" />
               <input
-                id="login-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-[#E5E0D8] dark:border-[#2C332F] bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-[#1B4332]"
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#ECEEF5] dark:border-[#242836] bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-[#434CE6]"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="login-password" className="block text-xs font-semibold uppercase tracking-wider text-[#6B726E] mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#7A8194] mb-1.5">
               Password
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 absolute left-3 top-3 text-[#6B726E]" aria-hidden="true" />
+              <Lock className="w-4 h-4 absolute left-3 top-3 text-[#7A8194]" aria-hidden="true" />
               <input
-                id="login-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-[#E5E0D8] dark:border-[#2C332F] bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-[#1B4332]"
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#ECEEF5] dark:border-[#242836] bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-[#434CE6]"
               />
             </div>
           </div>
@@ -91,30 +110,67 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-lg bg-[#1B4332] hover:bg-[#143326] text-white font-semibold text-sm transition disabled:opacity-60 cursor-pointer"
+            className={`w-full py-2.5 rounded-xl text-white font-semibold text-sm transition disabled:opacity-60 cursor-pointer ${accentClass}`}
           >
-            {loading ? 'Signing in...' : 'Sign In'}
+            {loading ? 'Signing in...' : `Sign In to ${title}`}
           </button>
         </form>
+      </div>
 
-        <div className="mt-6 pt-5 border-t border-[#E5E0D8] dark:border-[#262D29]">
-          <p className="text-xs font-semibold text-[#6B726E] mb-2.5">Quick-fill Demo Role (password: password123)</p>
-          <div className="flex flex-wrap gap-1.5">
-            {DEMO_ROLES.map((r) => (
-              <button
-                key={r.email}
-                type="button"
-                onClick={() => {
-                  setEmail(r.email);
-                  setPassword('password123');
-                }}
-                className="px-2.5 py-1 rounded-md text-xs font-medium border border-[#E5E0D8] dark:border-[#2C332F] hover:bg-[#1B4332]/10 transition cursor-pointer"
-              >
-                {r.label}
-              </button>
-            ))}
-          </div>
+      <div className="mt-6 pt-4 border-t border-[#ECEEF5] dark:border-[#242836]">
+        <p className="text-xs font-semibold text-[#7A8194] mb-2">Quick-fill Role (password123)</p>
+        <div className="flex flex-wrap gap-1.5">
+          {roles.map((r) => (
+            <button
+              key={r.email}
+              type="button"
+              onClick={() => {
+                setEmail(r.email);
+                setPassword('password123');
+              }}
+              className="px-2.5 py-1 rounded-lg text-xs font-medium border border-[#ECEEF5] dark:border-[#242836] hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer"
+            >
+              {r.label}
+            </button>
+          ))}
         </div>
+      </div>
+    </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#F5F6FA] dark:bg-[#0F1117]">
+      <div className="flex items-center gap-3 mb-8">
+        <div className="w-11 h-11 rounded-xl bg-[#151822] text-white flex items-center justify-center">
+          <Building2 className="w-5 h-5" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Hotel Serenity Villa</h1>
+          <p className="text-xs text-[#7A8194]">Modern Hotel PMS &amp; Restaurant POS Login</p>
+        </div>
+      </div>
+
+      <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-6">
+        <PortalLoginCard
+          title="Hotel PMS"
+          subtitle="Rooms, Reservations, Guest Folio & Housekeeping"
+          accentClass="bg-[#1B4332] hover:bg-[#143326]"
+          icon={<BedDouble className="w-5 h-5" />}
+          roles={HOTEL_ROLES}
+          defaultEmail="owner@aranya.in"
+          redirectPath="/"
+        />
+        <PortalLoginCard
+          title="Restaurant POS"
+          subtitle="Table Map, Dine-In / Delivery, KOT & Kitchen Display"
+          accentClass="bg-gradient-to-r from-[#4F58F8] to-[#3942E2] hover:opacity-95"
+          icon={<UtensilsCrossed className="w-5 h-5" />}
+          roles={RESTAURANT_ROLES}
+          defaultEmail="waiter@aranya.in"
+          redirectPath="/hospitality/pos"
+        />
       </div>
     </div>
   );
