@@ -1,0 +1,9 @@
+{
+  "name": "Hotel Serenity Villa",
+  "short_name": "Serenity Villa",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F6FA",
+  "theme_color": "#434CE6",
+  "icons": []
+}

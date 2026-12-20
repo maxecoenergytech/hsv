@@ -1,0 +1,13 @@
+{
+  "name": "@aranya/accounting",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@aranya/core": "workspace:*",
+    "@aranya/db": "workspace:*",
+    "@aranya/events": "workspace:*",
+    "zod": "^3.24.2"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@aranya/hospitality",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@aranya/core": "workspace:*",
+    "@aranya/db": "workspace:*",
+    "@aranya/events": "workspace:*",
+    "@aranya/inventory": "workspace:*",
+    "zod": "^3.24.2"
+  }
+}

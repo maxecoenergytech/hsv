@@ -1,0 +1,21 @@
+{
+  "name": "@aranya/db",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "db:push": "prisma db push",
+    "db:generate": "prisma generate",
+    "db:seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "6.16.2"
+  },
+  "devDependencies": {
+    "bcryptjs": "^3.0.2",
+    "prisma": "6.16.2",
+    "tsx": "^4.19.3",
+    "@types/bcryptjs": "^2.4.6"
+  }
+}

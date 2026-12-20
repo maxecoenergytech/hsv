@@ -1,0 +1,521 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  MANAGER
+  FRONT_DESK
+  WAITER
+  KITCHEN
+  HOUSEKEEPING
+  ACCOUNTANT
+}
+
+enum PartyType {
+  CUSTOMER
+  SUPPLIER
+  BOTH
+}
+
+model Company {
+  id        String   @id @default(cuid())
+  name      String
+  legalName String
+  gstin     String
+  pan       String?
+  currency  String   @default("INR")
+  timezone  String   @default("Asia/Kolkata")
+  createdAt DateTime @default(now())
+
+  branches       Branch[]
+  financialYears FinancialYear[]
+  moduleToggles  ModuleToggle[]
+  users          User[]
+  parties        Party[]
+  taxRules       TaxRule[]
+  units          Unit[]
+}
+
+model Branch {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id])
+  code      String
+  name      String
+  address   String
+  stateCode String   @default("29") // Karnataka
+  phone     String?
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userRoles      UserRole[]
+  documentSeries DocumentSeries[]
+  auditLogs      AuditLog[]
+  outboxEvents   OutboxEvent[]
+
+  @@unique([companyId, code])
+}
+
+model FinancialYear {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id])
+  name      String   // e.g. "FY 2026-27"
+  startDate DateTime
+  endDate   DateTime
+  isActive  Boolean  @default(true)
+  isLocked  Boolean  @default(false)
+}
+
+model DocumentSeries {
+  id        String @id @default(cuid())
+  branchId  String
+  branch    Branch @relation(fields: [branchId], references: [id])
+  docType   String // INVOICE, RESERVATION, PO, JV
+  prefix    String // INV-BLR-2627-
+  nextSeq   Int    @default(1001)
+
+  @@unique([branchId, docType])
+}
+
+model ModuleToggle {
+  id        String  @id @default(cuid())
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+  moduleKey String  // hospitality, accounting, inventory, purchasing, hr, crm, reports
+  enabled   Boolean @default(true)
+
+  @@unique([companyId, moduleKey])
+}
+
+model User {
+  id           String   @id @default(cuid())
+  companyId    String
+  company      Company  @relation(fields: [companyId], references: [id])
+  name         String
+  email        String   @unique
+  passwordHash String
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  roles     UserRole[]
+  auditLogs AuditLog[]
+}
+
+model UserRole {
+  id       String @id @default(cuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id])
+  branchId String
+  branch   Branch @relation(fields: [branchId], references: [id])
+  role     Role
+
+  @@unique([userId, branchId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  branchId  String?
+  branch    Branch?  @relation(fields: [branchId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  module    String
+  action    String
+  entity    String
+  entityId  String?
+  details   String?
+  createdAt DateTime @default(now())
+}
+
+model Party {
+  id        String    @id @default(cuid())
+  companyId String
+  company   Company   @relation(fields: [companyId], references: [id])
+  type      PartyType @default(CUSTOMER)
+  name      String
+  phone     String?
+  email     String?
+  gstin     String?
+  stateCode String?   @default("29")
+  createdAt DateTime  @default(now())
+}
+
+model TaxRule {
+  id        String @id @default(cuid())
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+  name      String  // e.g. "GST 5% Restaurant", "GST 12% Room"
+  rateBps   Int     // basis points: 500 = 5%, 1200 = 12%, 1800 = 18%
+  hsnSac    String? // e.g. "996331"
+}
+
+model Unit {
+  id        String  @id @default(cuid())
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+  code      String  // kg, L, pcs, night
+  name      String
+
+  @@unique([companyId, code])
+}
+
+model OutboxEvent {
+  id          String    @id @default(cuid())
+  branchId    String
+  branch      Branch    @relation(fields: [branchId], references: [id])
+  eventType   String
+  payload     String    // JSON string
+  status      String    @default("PENDING") // PENDING, PROCESSED, FAILED
+  createdAt   DateTime  @default(now())
+  processedAt DateTime?
+
+  @@index([status, createdAt])
+  @@index([branchId, eventType, createdAt])
+}
+
+enum AccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
+model ProcessedEvent {
+  id           String   @id @default(cuid())
+  eventId      String
+  consumerName String
+  processedAt  DateTime @default(now())
+
+  @@unique([eventId, consumerName])
+}
+
+model Account {
+  id        String      @id @default(cuid())
+  branchId  String
+  code      String
+  name      String
+  type      AccountType
+  isSystem  Boolean     @default(false)
+  lines     JournalLine[]
+
+  @@unique([branchId, code])
+}
+
+model JournalEntry {
+  id        String        @id @default(cuid())
+  branchId  String
+  entryNo   String        @unique
+  date      DateTime      @default(now())
+  memo      String
+  source    String?       // e.g. INVOICE, PAYMENT, MANUAL
+  sourceId  String?
+  lines     JournalLine[]
+  createdAt DateTime      @default(now())
+}
+
+model JournalLine {
+  id             String       @id @default(cuid())
+  journalEntryId String
+  journalEntry   JournalEntry @relation(fields: [journalEntryId], references: [id])
+  accountId      String
+  account        Account      @relation(fields: [accountId], references: [id])
+  debit          Int          @default(0) // paise
+  credit         Int          @default(0) // paise
+}
+
+model Warehouse {
+  id        String        @id @default(cuid())
+  branchId  String
+  code      String
+  name      String        // e.g. "Main Kitchen Store", "Central Dry Store"
+  isKitchen Boolean       @default(false)
+  ledgers   StockLedger[]
+
+  @@unique([branchId, code])
+}
+
+model Item {
+  id           String        @id @default(cuid())
+  companyId    String
+  sku          String
+  name         String
+  unitCode     String        // kg, L, pcs
+  reorderLevel Float         @default(5)
+  costPaise    Int           @default(0) // weighted avg / last cost in paise
+  ledgers      StockLedger[]
+
+  @@unique([companyId, sku])
+}
+
+model StockLedger {
+  id          String    @id @default(cuid())
+  warehouseId String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  itemId      String
+  item        Item      @relation(fields: [itemId], references: [id])
+  qtyDelta    Float     // + for IN, - for OUT
+  unitCost    Int       // paise
+  reason      String    // OPENING, PURCHASE, POS_SALE, ADJUSTMENT, TRANSFER
+  refId       String?
+  createdAt   DateTime  @default(now())
+
+  @@index([warehouseId, itemId])
+}
+
+enum RoomStatus {
+  AVAILABLE
+  OCCUPIED
+  DIRTY
+  CLEANING
+  OUT_OF_ORDER
+}
+
+enum ReservationStatus {
+  CONFIRMED
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+  NO_SHOW
+}
+
+enum FolioItemType {
+  ROOM_CHARGE
+  RESTAURANT
+  EXTRA
+  DISCOUNT
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  CARD
+}
+
+model RoomType {
+  id          String @id @default(cuid())
+  companyId   String
+  name        String
+  baseRate    Int    // paise
+  weekendRate Int    // paise
+  capacity    Int    @default(2)
+  rooms       Room[]
+
+  @@unique([companyId, name])
+}
+
+model Room {
+  id           String        @id @default(cuid())
+  branchId     String
+  number       String
+  floor        Int
+  roomTypeId   String
+  roomType     RoomType      @relation(fields: [roomTypeId], references: [id])
+  status       RoomStatus    @default(AVAILABLE)
+  reservations Reservation[]
+
+  @@unique([branchId, number])
+}
+
+model Reservation {
+  id          String            @id @default(cuid())
+  branchId    String
+  bookingCode String            @unique
+  partyId     String            // Guest (Party)
+  roomId      String
+  room        Room              @relation(fields: [roomId], references: [id])
+  checkIn     DateTime
+  checkOut    DateTime
+  adults      Int               @default(2)
+  status      ReservationStatus @default(CONFIRMED)
+  notes       String?
+  createdAt   DateTime          @default(now())
+
+  folio Folio?
+
+  @@index([branchId, status])
+  @@index([roomId, status, checkIn, checkOut])
+}
+
+model Folio {
+  id            String      @id @default(cuid())
+  reservationId String      @unique
+  reservation   Reservation @relation(fields: [reservationId], references: [id])
+  isSettled     Boolean     @default(false)
+  items         FolioItem[]
+  payments      Payment[]
+  invoice       Invoice?
+}
+
+model FolioItem {
+  id          String        @id @default(cuid())
+  folioId     String
+  folio       Folio         @relation(fields: [folioId], references: [id])
+  type        FolioItemType
+  description String
+  amount      Int           // paise
+  gstAmount   Int           @default(0) // paise
+  createdAt   DateTime      @default(now())
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  folioId   String
+  folio     Folio         @relation(fields: [folioId], references: [id])
+  method    PaymentMethod
+  amount    Int           // paise
+  reference String?
+  createdAt DateTime      @default(now())
+}
+
+model Invoice {
+  id            String   @id @default(cuid())
+  branchId      String
+  invoiceNumber String   @unique
+  folioId       String   @unique
+  folio         Folio    @relation(fields: [folioId], references: [id])
+  subtotal      Int      // paise
+  gstTotal      Int      // paise
+  grandTotal    Int      // paise
+  issuedAt      DateTime @default(now())
+}
+
+enum PosOrderType {
+  DINE_IN
+  TAKEAWAY
+  DELIVERY
+  ROOM_SERVICE
+}
+
+enum PosOrderStatus {
+  NEW
+  PREPARING
+  READY
+  SERVED
+  CANCELLED
+}
+
+model DiningTable {
+  id       String     @id @default(cuid())
+  branchId String
+  name     String
+  capacity Int        @default(4)
+  area     String     @default("Main Hall")
+  orders   PosOrder[]
+
+  @@unique([branchId, name])
+}
+
+model MenuCategory {
+  id        String     @id @default(cuid())
+  companyId String
+  name      String
+  items     MenuItem[]
+
+  @@unique([companyId, name])
+}
+
+model MenuItem {
+  id          String       @id @default(cuid())
+  categoryId  String
+  category    MenuCategory @relation(fields: [categoryId], references: [id])
+  name        String
+  price       Int          // paise
+  isVeg       Boolean      @default(true)
+  available   Boolean      @default(true)
+  orderItems  PosOrderItem[]
+  recipeItems RecipeItem[]
+}
+
+model RecipeItem {
+  id         String   @id @default(cuid())
+  menuItemId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+  itemId     String   // links to Inventory Item
+  quantity   Float
+}
+
+model PosOrder {
+  id            String         @id @default(cuid())
+  branchId      String
+  orderNumber   String         @unique
+  type          PosOrderType   @default(DINE_IN)
+  status        PosOrderStatus @default(NEW)
+  tableId       String?
+  table         DiningTable?   @relation(fields: [tableId], references: [id])
+  reservationId   String?
+  postedToRoom    Boolean        @default(false)
+  deliveryAddress String?
+  discountPaise   Int            @default(0)
+  gstPaise        Int            @default(0)
+  totalPaise      Int            @default(0)
+  paymentMethod   PaymentMethod?
+  isSettled       Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+
+  items PosOrderItem[]
+
+  @@index([branchId, status, createdAt])
+}
+
+model PosOrderItem {
+  id         String   @id @default(cuid())
+  orderId    String
+  order      PosOrder @relation(fields: [orderId], references: [id])
+  menuItemId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+  quantity   Int      @default(1)
+  unitPrice  Int      // paise
+}
+
+model PurchaseOrder {
+  id         String   @id @default(cuid())
+  branchId   String
+  poNumber   String   @unique
+  partyId    String   // Supplier
+  status     String   @default("DRAFT") // DRAFT, ORDERED, RECEIVED
+  totalPaise Int      @default(0)
+  createdAt  DateTime @default(now())
+}
+
+model HousekeepingTask {
+  id         String   @id @default(cuid())
+  branchId   String
+  roomId     String
+  assignedTo String?
+  status     String   @default("PENDING") // PENDING, IN_PROGRESS, CLEAN, INSPECTED
+  notes      String?
+  updatedAt  DateTime @updatedAt
+}
+
+model EmployeeShift {
+  id          String   @id @default(cuid())
+  branchId    String
+  userId      String
+  shiftDate   String   // YYYY-MM-DD (IST)
+  hoursWorked Float    @default(8)
+  status      String   @default("CLOSED")
+  createdAt   DateTime @default(now())
+}
+
+model CrmFeedback {
+  id        String   @id @default(cuid())
+  companyId String
+  partyId   String
+  rating    Int      @default(5)
+  comments  String?
+  points    Int      @default(100)
+  createdAt DateTime @default(now())
+}
+
+enum PoStatus {
+  DRAFT
+  ORDERED
+  RECEIVED
+}
